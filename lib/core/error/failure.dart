@@ -7,14 +7,12 @@ sealed class Failure {
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure([String message = 'Pas de connexion internet'])
-      : super(message);
+  const NetworkFailure([super.message = 'Pas de connexion internet']);
 }
 
 class TimeoutFailure extends Failure {
   const TimeoutFailure(
-      [String message = 'Le serveur met trop de temps à répondre'])
-      : super(message);
+      [super.message = 'Le serveur met trop de temps à répondre']);
 }
 
 class UnauthorizedFailure extends Failure {
@@ -30,11 +28,9 @@ class ValidationFailure extends Failure {
 }
 
 class ServerFailure extends Failure {
-  const ServerFailure(String message, [int? statusCode])
-      : super(message, statusCode);
+  const ServerFailure(super.message, [super.statusCode]);
 }
 
 class UnknownFailure extends Failure {
-  const UnknownFailure([String message = 'Une erreur inattendue est survenue'])
-      : super(message);
+  const UnknownFailure([super.message = 'Une erreur inattendue est survenue']);
 }

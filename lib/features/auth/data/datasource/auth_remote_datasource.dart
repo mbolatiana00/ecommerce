@@ -33,7 +33,7 @@ class AuthRemoteDataSource {
         'name': name,
         'email': email,
         'password': password,
-        if (phone != null) 'phone': phone,
+        'phone': ?phone,
       },
       options: _public,
     );
