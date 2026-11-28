@@ -39,6 +39,24 @@ class AuthRemoteDataSource {
     );
     return AuthResponseModel.fromJson(res.data as Map<String, dynamic>);
   }
+
+  Future<AuthResponseModel> loginWithGoogle({
+    required String idToken,
+    required String email,
+    String? name,
+  }) async {
+    final res = await _dio.post(
+      ApiEndpoints.google,
+      data: {
+        'idToken': idToken,
+        'email': email,
+        if (name != null) 'name': name,
+      },
+      options: _public,
+    );
+    return AuthResponseModel.fromJson(res.data as Map<String, dynamic>);
+  }
+
   Future<UserModel> me() async {
     final res = await _dio.get(ApiEndpoints.me);
     final body = res.data as Map<String, dynamic>;

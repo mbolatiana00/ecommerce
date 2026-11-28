@@ -29,8 +29,12 @@ class SocialButtons extends StatelessWidget {
             Expanded(
               child: _SocialButton(
                 label: 'Google',
-                icon: Icons.g_mobiledata_rounded,
-                iconSize: 34,
+                iconWidget: Image.asset(
+                  'assets/images/google_icon/btn_google_light_normal.9.png',
+                  width: 26,
+                  height: 26,
+                  fit: BoxFit.contain,
+                ),
                 onPressed: onGoogle,
               ),
             ),
@@ -52,14 +56,16 @@ class SocialButtons extends StatelessWidget {
 
 class _SocialButton extends StatelessWidget {
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final double iconSize;
+  final Widget? iconWidget;
   final VoidCallback? onPressed;
 
   const _SocialButton({
     required this.label,
-    required this.icon,
-    required this.iconSize,
+    this.icon,
+    this.iconSize = 24,
+    this.iconWidget,
     this.onPressed,
   });
 
@@ -75,7 +81,10 @@ class _SocialButton extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: iconSize, color: const Color(0xFF2D2D3A)),
+          if (iconWidget != null)
+            iconWidget!
+          else
+            Icon(icon, size: iconSize, color: const Color(0xFF2D2D3A)),
           const SizedBox(width: 8),
           Text(
             label,

@@ -5,10 +5,12 @@ import 'package:ecommerce/features/auth/data/datasource/auth_remote_datasource.d
 import 'package:ecommerce/features/auth/domain/entities/user.dart';
 import 'package:ecommerce/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remote;
   final TokenStorage _storage;
+  static bool _googleInitialized = false;
   AuthRepositoryImpl(this._remote, this._storage);
 
   @override
@@ -25,6 +27,58 @@ class AuthRepositoryImpl implements AuthRepository {
     final token = r.accessToken;
     if (token == null) {
       throw const ServerFailure('Réponse de connexion invalide : token manquant');
+    }
+    await _storage.save(access: token, refresh: r.refreshToken);
+    return r.user;
+  });
+
+  @override
+  Future<Result<User>> loginWithGoogle() => guard(() async {
+    if (!_googleInitialized) {
+      await GoogleSignIn.instance.initialize(
+        clientId: const String.fromEnvironment(
+          'GOOGLE_CLIENT_ID',
+          defaultValue: '',
+        ).isEmpty
+            ? null
+            : const String.fromEnvironment('GOOGLE_CLIENT_ID'),
+      );
+      _googleInitialized = true;
+    }
+
+    late final GoogleSignInAccount account;
+    try {
+      account = await GoogleSignIn.instance.authenticate(
+        scopeHint: const ['email', 'profile'],
+      );
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw const UnknownFailure('Connexion Google annulée');
+      }
+      throw ServerFailure(
+        e.description?.isNotEmpty == true
+            ? e.description!
+            : 'Impossible de configurer Google Sign-In',
+        null,
+      );
+    }
+    final idToken = account.authentication.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw const ServerFailure(
+        'Google n’a pas fourni de jeton d’identification',
+      );
+    }
+
+    final r = await _remote.loginWithGoogle(
+      idToken: idToken,
+      email: account.email,
+      name: account.displayName,
+    );
+    final token = r.accessToken;
+    if (token == null) {
+      throw const ServerFailure(
+        'Réponse de connexion Google invalide : token manquant',
+      );
     }
     await _storage.save(access: token, refresh: r.refreshToken);
     return r.user;
