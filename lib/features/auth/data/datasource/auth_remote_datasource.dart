@@ -50,7 +50,7 @@ class AuthRemoteDataSource {
       data: {
         'idToken': idToken,
         'email': email,
-        if (name != null) 'name': name,
+        'name': ?name,
       },
       options: _public,
     );
