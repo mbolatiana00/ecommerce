@@ -210,7 +210,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 onPressed: _submit,
               ),
               const SizedBox(height: 28),
-              const SocialButtons(),
+              SocialButtons(
+                onGoogle: isLoading
+                    ? null
+                    : () => ref
+                        .read(authProvider.notifier)
+                        .loginWithGoogle(),
+              ),
               const SizedBox(height: 28),
               Center(
                 child: Row(

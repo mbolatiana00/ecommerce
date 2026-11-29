@@ -141,7 +141,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 onPressed: _submit,
               ),
               const SizedBox(height: 28),
-              const SocialButtons(),
+              SocialButtons(
+                onGoogle: isLoading
+                    ? null
+                    : () => ref
+                        .read(authProvider.notifier)
+                        .loginWithGoogle(),
+              ),
               const SizedBox(height: 28),
               Center(
                 child: Row(

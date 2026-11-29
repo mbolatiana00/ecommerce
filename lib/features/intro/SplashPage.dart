@@ -106,16 +106,11 @@ class _SplashPageState extends ConsumerState<SplashPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.primary,
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppTheme.primary, AppTheme.primaryLight],
-          ),
-        ),
+        color: AppTheme.primary,
         child: Stack(
           children: [
             Positioned(top: -70, right: -60, child: _circle(240, 0.10)),

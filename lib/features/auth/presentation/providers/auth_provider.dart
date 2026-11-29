@@ -30,6 +30,9 @@ class AuthNotifier extends Notifier<AuthState> {
           .read(authRepositoryProvider)
           .login(email: email, password: password));
 
+  Future<bool> loginWithGoogle() =>
+      _run(() => ref.read(authRepositoryProvider).loginWithGoogle());
+
   Future<bool> register({
     required String email,
     required String password,
