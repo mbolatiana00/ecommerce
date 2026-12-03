@@ -1,6 +1,9 @@
+import 'package:ecommerce/core/route/route_name.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ecommerce/core/error/failure.dart';
 import 'package:ecommerce/core/theme/ecommerce_theme.dart';
 import 'package:ecommerce/features/home/presentation/providers/home_provider.dart';
+import 'package:ecommerce/features/cart/presentation/providers/cart_provider.dart' hide cartCountProvider;
 import 'package:ecommerce/features/product/presentation/pages/product_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +18,6 @@ class HomePage extends ConsumerStatefulWidget {
 class _HomePageState extends ConsumerState<HomePage> {
   int _tab = 0;
   @override
- @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F8FC),
@@ -105,7 +107,7 @@ class _HomeTabState extends ConsumerState<_HomeTab> {
                   clipBehavior: Clip.none,
                   children: [
                     GestureDetector(
-                      onTap: () => Navigator.pushNamed(context, '/cart'),
+                      onTap: () => context.push('/cart'),
                       child: Container(
                       width: 46,
                       height: 46,

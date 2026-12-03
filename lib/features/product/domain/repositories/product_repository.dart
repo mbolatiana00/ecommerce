@@ -8,5 +8,6 @@ abstract interface class ProductRepository {
     String? search,
     String? category,
   });
-  Future<Result<Product>> getProduct(String id);
+  Future<Product> getProductById(String id);
+  Future<List<String>> getCategories();
 }

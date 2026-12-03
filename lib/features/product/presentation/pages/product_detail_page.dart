@@ -34,7 +34,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       );
 
   void _add() {
-    ref.read(cartProvider.notifier).add(widget.product.id, _qty);
+    ref.read(cartProvider.notifier).add(widget.product as String, _qty);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(

@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-
 class ProductCard extends ConsumerWidget {
   final Product product;
   const ProductCard({super.key, required this.product});
@@ -149,7 +148,7 @@ class ProductCard extends ConsumerWidget {
                     ),
                     GestureDetector(
                       onTap: () {
-                        ref.read(cartProvider.notifier).add(product.id);
+                        ref.read(cartProvider.notifier).add(product as String);
                         ScaffoldMessenger.of(context)
                           ..hideCurrentSnackBar()
                           ..showSnackBar(

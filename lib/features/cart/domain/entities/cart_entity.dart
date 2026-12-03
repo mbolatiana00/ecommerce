@@ -5,6 +5,8 @@ class CartEntity {
   final int quantity;
 
   const CartEntity({required this.product, required this.quantity});
+  
+  String get id => product.id;
 
   double get subTotal => product.price * quantity;
 

@@ -14,17 +14,20 @@ class ProductRepositoryImpl implements ProductRepository {
     int limit = 20,
     String? search,
     String? category,
-  }) =>
-      guard(() => _remote.getProducts(
-            page: page,
-            limit: limit,
-            search: search,
-            category: category,
-          ));
+  }) => guard(
+    () => _remote.getProducts(
+      page: page,
+      limit: limit,
+      search: search,
+      category: category,
+    ),
+  );
 
   @override
-  Future<Result<Product>> getProduct(String id) =>
-      guard(() => _remote.getProduct(id));
+  Future<List<String>> getCategories() => _remote.getCategories();
+
+  @override
+  Future<Product> getProductById(String id) => _remote.getProduct(id);
 }
 
 final productRepositoryProvider = Provider<ProductRepository>(

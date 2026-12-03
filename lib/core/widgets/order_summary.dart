@@ -1,8 +1,7 @@
-import 'dart:ui';
 
 import 'package:ecommerce/core/network/formatter_ariary.dart';
 import 'package:ecommerce/core/theme/ecommerce_theme.dart';
-import 'package:flutter/src/widgets/framework.dart';
+import 'package:ecommerce/features/product/presentation/providers/order_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 

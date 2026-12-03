@@ -29,14 +29,16 @@ class ProductRemoteDataSource {
     final list = body is List
         ? body
         : data is List
-            ? data
-            : data is Map && data['items'] is List
-                ? data['items'] as List
-                : body is Map && body['items'] is List
-                    ? body['items'] as List
-                    : const [];
+        ? data
+        : data is Map && data['items'] is List
+        ? data['items'] as List
+        : body is Map && body['items'] is List
+        ? body['items'] as List
+        : const [];
     final meta = body is Map
-        ? (body['meta'] is Map ? body['meta'] as Map : (data is Map ? data : body))
+        ? (body['meta'] is Map
+              ? body['meta'] as Map
+              : (data is Map ? data : body))
         : const {};
 
     return Paginated(
@@ -45,8 +47,10 @@ class ProductRemoteDataSource {
           .toList(),
       page: _toInt(meta['page'] ?? meta['current_page']) ?? page,
       totalPages:
-          _toInt(meta['total_pages'] ?? meta['totalPages'] ?? meta['last_page']) ??
-              page,
+          _toInt(
+            meta['total_pages'] ?? meta['totalPages'] ?? meta['last_page'],
+          ) ??
+          page,
     );
   }
 
@@ -59,6 +63,15 @@ class ProductRemoteDataSource {
 
   static int? _toInt(Object? v) =>
       v is num ? v.toInt() : int.tryParse(v?.toString() ?? '');
+
+  Future<List<String>> getCategories()  async {
+    final res = await _dio.get(ApiEndpoints.category);
+    return asList(res.data)
+        .map((e) => e is Map ? (e['name'] ?? '').toString() : e.toString())
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+  
 }
 
 final productRemoteDataSourceProvider = Provider<ProductRemoteDataSource>(
