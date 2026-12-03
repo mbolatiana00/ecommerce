@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ecommerce/core/error/failure.dart';
 import 'package:ecommerce/core/theme/ecommerce_theme.dart';
 import 'package:ecommerce/features/home/presentation/providers/home_provider.dart';
-import 'package:ecommerce/features/cart/presentation/providers/cart_provider.dart' hide cartCountProvider;
+import 'package:ecommerce/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce/features/product/presentation/pages/product_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

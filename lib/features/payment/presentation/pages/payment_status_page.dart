@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../cart/presentation/utils/format_ar.dart';
+import '../../../../core/network/formatter_ariary.dart';
 import '../providers/checkout_provider.dart';
 
 class PaymentStatusPage extends ConsumerWidget {

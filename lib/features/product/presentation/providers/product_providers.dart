@@ -107,7 +107,10 @@ class ProductListNotifier extends Notifier<ProductListState> {
       );
     } catch (e) {
       if (token != _token) return;
-      state = state.copyWith(isLoading: false, error: UnknownFailure(e));
+      state = state.copyWith(
+        isLoading: false,
+        error: e is Failure ? e.message : e.toString(),
+      );
     }
   }
 
@@ -130,9 +133,12 @@ class ProductListNotifier extends Notifier<ProductListState> {
         page: next,
         hasMore: items.length >= _limit,
       );
-    } catch (_) {
+    } catch (error) {
       if (token != _token) return;
-      state = state.copyWith(isLoadingMore: false);
+      state = state.copyWith(
+        isLoadingMore: false,
+        error: error is Failure ? error.message : error.toString(),
+      );
     }
   }
 

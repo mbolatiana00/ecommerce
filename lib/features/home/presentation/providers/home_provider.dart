@@ -48,35 +48,6 @@ final filteredProductsProvider = Provider<AsyncValue<List<Product>>>((ref) {
       );
 });
 
-/// Panier : productId -> quantité
-class CartNotifier extends Notifier<Map<String, int>> {
-  @override
-  Map<String, int> build() => {};
-
-  void add(String id, [int qty = 1]) =>
-      state = {...state, id: (state[id] ?? 0) + qty};
-
-  void decrement(String id) {
-    final q = state[id] ?? 0;
-    if (q <= 1) {
-      remove(id);
-    } else {
-      state = {...state, id: q - 1};
-    }
-  }
-
-  void remove(String id) => state = {...state}..remove(id);
-
-  void clear() => state = {};
-}
-
-final cartProvider =
-    NotifierProvider<CartNotifier, Map<String, int>>(CartNotifier.new);
-
-final cartCountProvider = Provider<int>(
-  (ref) => ref.watch(cartProvider).values.fold(0, (a, b) => a + b),
-);
-
 class FavoritesNotifier extends Notifier<Set<String>> {
   @override
   Set<String> build() => {};

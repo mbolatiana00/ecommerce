@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/error/exceptions.dart';
-import '../../../cart/presentation/providers/cart_providers.dart';
-import '../../../cart/presentation/providers/order_providers.dart';
+import '../../../../core/error/failure.dart';
+import '../../../cart/presentation/providers/cart_provider.dart';
+import '../../../product/presentation/providers/order_providers.dart';
 import '../../domain/entities/delivery_info.dart';
+import '../../../cart/domain/entities/cart_item.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/payment_method.dart';
 import '../../domain/entities/payment_status.dart';
@@ -20,12 +22,18 @@ enum CheckoutStatus {
   failed,
 }
 
+String errorMessage(Object error) {
+  if (error is Failure) return error.message;
+  return error.toString();
+}
+
 class CheckoutState {
   final CheckoutStatus status;
   final Order? order;
   final PaymentTransaction? transaction;
   final PaymentMethod? method;
   final String? error;
+  final String? orderRequestKey;
 
   const CheckoutState({
     this.status = CheckoutStatus.idle,
@@ -33,6 +41,7 @@ class CheckoutState {
     this.transaction,
     this.method,
     this.error,
+    this.orderRequestKey,
   });
 
   bool get isBusy =>
@@ -46,6 +55,7 @@ class CheckoutState {
     PaymentTransaction? transaction,
     PaymentMethod? method,
     String? error,
+    String? orderRequestKey,
     bool clearError = false,
   }) =>
       CheckoutState(
@@ -54,6 +64,7 @@ class CheckoutState {
         transaction: transaction ?? this.transaction,
         method: method ?? this.method,
         error: clearError ? null : (error ?? this.error),
+        orderRequestKey: orderRequestKey ?? this.orderRequestKey,
       );
 }
 
@@ -78,7 +89,17 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
   }) async {
     if (state.isBusy) return;
 
-    final items = ref.read(cartProvider);
+    final cartItems = ref.read(cartProvider);
+    final items = [
+      for (final cartItem in cartItems)
+        CartItem(
+          productId: cartItem.product.id,
+          name: cartItem.product.name,
+          price: cartItem.product.price,
+          imageUrl: cartItem.product.imageUrl,
+          quantity: cartItem.quantity,
+        ),
+    ];
     if (items.isEmpty) {
       state = CheckoutState(
         status: CheckoutStatus.failed,
@@ -92,10 +113,27 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
     final fee = ref.read(deliveryFeeProvider);
     final total = ref.read(orderTotalProvider);
 
-    // En cas de réessai, on réutilise la commande déjà créée (même montant).
-    final previous = state.order;
-    final existing =
-        (previous != null && previous.total == total) ? previous : null;
+    final requestKey = jsonEncode({
+      'items': [
+        for (final item in items)
+          [item.productId, item.name, item.price, item.quantity],
+      ],
+      'delivery': [
+        delivery.fullName,
+        delivery.phone,
+        delivery.address,
+        delivery.zone,
+        delivery.note,
+      ],
+      'method': method.code,
+      'subtotal': subtotal,
+      'deliveryFee': fee,
+      'total': total,
+    });
+    final previousState = state;
+    final existing = previousState.orderRequestKey == requestKey
+        ? previousState.order
+        : null;
 
     state = CheckoutState(
       status: existing == null
@@ -103,6 +141,7 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
           : CheckoutStatus.initiatingPayment,
       order: existing,
       method: method,
+      orderRequestKey: existing == null ? null : requestKey,
     );
 
     try {
@@ -117,7 +156,7 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
               total: total,
             ),
           );
-      state = state.copyWith(order: order);
+      state = state.copyWith(order: order, orderRequestKey: requestKey);
 
       if (!method.isMobileMoney) {
         _completeSuccess();
@@ -185,8 +224,24 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
           _stopPolling();
           _handleTransaction(tx);
         }
-      } catch (_) {
-        // erreur réseau passagère : on réessaie au prochain tick
+      } on NetworkFailure {
+        // Une erreur réseau passagère est retentée au prochain tick.
+      } on TimeoutFailure {
+        // Une erreur réseau passagère est retentée au prochain tick.
+      } on Failure catch (error) {
+        if (state.status != CheckoutStatus.awaitingPayment) return;
+        _stopPolling();
+        state = state.copyWith(
+          status: CheckoutStatus.failed,
+          error: error.message,
+        );
+      } catch (error) {
+        if (state.status != CheckoutStatus.awaitingPayment) return;
+        _stopPolling();
+        state = state.copyWith(
+          status: CheckoutStatus.failed,
+          error: errorMessage(error),
+        );
       } finally {
         _checking = false;
       }

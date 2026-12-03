@@ -81,7 +81,7 @@ class ProductCard extends ConsumerWidget {
                           ? () {
                               ref
                                   .read(cartProvider.notifier)
-                                  .add(product.toCartItem());
+                                  .add(product);
                               ScaffoldMessenger.of(context)
                                 ..hideCurrentSnackBar()
                                 ..showSnackBar(SnackBar(

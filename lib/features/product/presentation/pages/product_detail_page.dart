@@ -1,12 +1,16 @@
 import 'package:ecommerce/core/network/formatter_ariary.dart';
+import 'package:ecommerce/core/route/route_name.dart';
 import 'package:ecommerce/core/theme/ecommerce_theme.dart';
 import 'package:ecommerce/features/product/domain/entites/product.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/page_widgets.dart';
 import '../../../auth/presentation/widgets/auth_button.dart';
 
-import '../../../home/presentation/providers/home_provider.dart';
+import '../../../home/presentation/providers/home_provider.dart'
+    hide cartProvider, cartCountProvider;
+import '../../../cart/presentation/providers/cart_provider.dart';
 
 class ProductDetailPage extends ConsumerStatefulWidget {
   final Product product;
@@ -34,7 +38,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       );
 
   void _add() {
-    ref.read(cartProvider.notifier).add(widget.product as String, _qty);
+    ref.read(cartProvider.notifier).add(widget.product, _qty);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -43,7 +47,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
             label: 'Voir',
-            onPressed: () => Navigator.pushNamed(context, '/cart'),
+            onPressed: () => context.push(CartRoute),
           ),
         ),
       );
@@ -198,7 +202,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                         clipBehavior: Clip.none,
                         children: [
                           _circleBtn(Icons.shopping_cart_outlined,
-                              () => Navigator.pushNamed(context, '/cart')),
+                              () => context.push(CartRoute)),
                           if (cartCount > 0)
                             Positioned(
                               top: -4,

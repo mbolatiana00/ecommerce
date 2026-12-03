@@ -120,9 +120,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       style: TextStyle(fontSize: 13)),
                   const Spacer(),
                   TextButton(
-                    onPressed: () {
-                      // TODO : page mot de passe oublié
-                    },
+                    onPressed: null,
                     child: const Text(
                       'Mot de passe oublié ?',
                       style: TextStyle(

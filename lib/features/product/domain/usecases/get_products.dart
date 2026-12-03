@@ -17,6 +17,6 @@ class GetProducts {
         page: page,
         limit: limit,
         category: category,
-        query: query,
+        search: query,
       );
 }

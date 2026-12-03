@@ -2,7 +2,9 @@ import 'package:ecommerce/core/network/formatter_ariary.dart';
 import 'package:ecommerce/core/theme/ecommerce_theme.dart';
 import 'package:ecommerce/core/route/route_name.dart';
 import 'package:ecommerce/features/product/domain/entites/product.dart';
-import 'package:ecommerce/features/home/presentation/providers/home_provider.dart';
+import 'package:ecommerce/features/home/presentation/providers/home_provider.dart'
+    hide cartProvider, cartCountProvider;
+import 'package:ecommerce/features/cart/presentation/providers/cart_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -148,7 +150,7 @@ class ProductCard extends ConsumerWidget {
                     ),
                     GestureDetector(
                       onTap: () {
-                        ref.read(cartProvider.notifier).add(product as String);
+                        ref.read(cartProvider.notifier).add(product);
                         ScaffoldMessenger.of(context)
                           ..hideCurrentSnackBar()
                           ..showSnackBar(

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../cart/presentation/providers/cart_providers.dart';
-import '../../../cart/presentation/providers/order_providers.dart';
-import '../../../cart/presentation/utils/format_ar.dart';
+import '../../../cart/presentation/providers/cart_provider.dart';
+import '../../../product/presentation/providers/order_providers.dart';
+import '../../../../core/network/formatter_ariary.dart';
 import '../../domain/entities/delivery_info.dart';
 import '../../domain/entities/payment_method.dart';
 import '../providers/checkout_provider.dart';
@@ -54,13 +54,12 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     if (!_formKey.currentState!.validate()) return;
     if (ref.read(checkoutProvider).isBusy) return;
 
-    final zone = ref.read(deliveryZoneProvider);
     final note = _note.text.trim();
     final delivery = DeliveryInfo(
       fullName: _name.text.trim(),
       phone: normalizePhone(_phone.text),
       address: _address.text.trim(),
-      zone: zone.label,
+      zone: 'Standard',
       note: note.isEmpty ? null : note,
     );
 
@@ -78,7 +77,6 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   @override
   Widget build(BuildContext context) {
     final method = ref.watch(selectedPaymentMethodProvider);
-    final zone = ref.watch(deliveryZoneProvider);
     final subtotal = ref.watch(cartSubtotalProvider);
     final delivery = ref.watch(deliveryFeeProvider);
     final total = ref.watch(orderTotalProvider);
@@ -134,26 +132,6 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               validator: (v) => (v == null || v.trim().length < 5)
                   ? 'Entrez une adresse précise'
                   : null,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<DeliveryZone>(
-              value: zone,
-              decoration: const InputDecoration(
-                labelText: 'Zone de livraison',
-                prefixIcon: Icon(Icons.map_outlined),
-                border: OutlineInputBorder(),
-              ),
-              items: DeliveryZone.values
-                  .map((z) => DropdownMenuItem(
-                        value: z,
-                        child: Text('${z.label} (${formatAr(z.fee)})'),
-                      ))
-                  .toList(),
-              onChanged: (z) {
-                if (z != null) {
-                  ref.read(deliveryZoneProvider.notifier).state = z;
-                }
-              },
             ),
             const SizedBox(height: 12),
             TextFormField(
